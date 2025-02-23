@@ -1,0 +1,222 @@
+[
+    {
+        "date": {
+            "date": "2025-02-21 18:16:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 18:16:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 120,
+        "delta": -13,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000001"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 18:11:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 18:11:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 133,
+        "delta": -12,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000002"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 18:06:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 18:06:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 145,
+        "delta": -9,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000003"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 18:01:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 18:01:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 154,
+        "delta": -5,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000004"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:56:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:56:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 159,
+        "delta": -1,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000005"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:46:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:46:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 160,
+        "delta": 4,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000006"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:41:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:41:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 156,
+        "delta": 7,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000007"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:36:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:36:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 149,
+        "delta": 11,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000008"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:31:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:31:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 138,
+        "delta": 12,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "000000000000000000000009"
+    },
+    {
+        "date": {
+            "date": "2025-02-21 17:21:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "sysTime": {
+            "date": "2025-02-21 17:21:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "type": "sgv",
+        "sgv": 126,
+        "delta": 0,
+        "direction": "Flat",
+        "noise": 1,
+        "rssi": 100,
+        "filtered": 0,
+        "unfiltered": 0,
+        "device": "test-device",
+        "id": "00000000000000000000000a"
+    }
+]

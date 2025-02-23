@@ -1,0 +1,116 @@
+[
+    {
+        "starts_at": {
+            "date": "1970-01-01 00:00:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "created_at": {
+            "date": "2025-02-21 13:17:46.614000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "default_profile": "Default",
+        "units": "mg/dl",
+        "profiles": [
+            {
+                "name": "Default",
+                "carb_absorption_per_hour": 25,
+                "hours_of_insulin_action": 4,
+                "delay": 20,
+                "timezone": "UTC",
+                "basalRate": [
+                    {
+                        "time": {
+                            "y": 0,
+                            "m": 0,
+                            "d": 0,
+                            "h": 0,
+                            "i": 0,
+                            "s": 0,
+                            "f": 0,
+                            "invert": 0,
+                            "days": false,
+                            "from_string": false
+                        },
+                        "value": 0.5
+                    }
+                ],
+                "carbRatio": [
+                    {
+                        "time": {
+                            "y": 0,
+                            "m": 0,
+                            "d": 0,
+                            "h": 0,
+                            "i": 0,
+                            "s": 0,
+                            "f": 0,
+                            "invert": 0,
+                            "days": false,
+                            "from_string": false
+                        },
+                        "value": 10
+                    }
+                ],
+                "insulinSensibilityFactor": [
+                    {
+                        "time": {
+                            "y": 0,
+                            "m": 0,
+                            "d": 0,
+                            "h": 0,
+                            "i": 0,
+                            "s": 0,
+                            "f": 0,
+                            "invert": 0,
+                            "days": false,
+                            "from_string": false
+                        },
+                        "value": 40
+                    }
+                ],
+                "targetBloodSugarHigh": [
+                    {
+                        "time": {
+                            "y": 0,
+                            "m": 0,
+                            "d": 0,
+                            "h": 0,
+                            "i": 0,
+                            "s": 0,
+                            "f": 0,
+                            "invert": 0,
+                            "days": false,
+                            "from_string": false
+                        },
+                        "value": 120
+                    }
+                ],
+                "targetBloodSugarLow": [
+                    {
+                        "time": {
+                            "y": 0,
+                            "m": 0,
+                            "d": 0,
+                            "h": 0,
+                            "i": 0,
+                            "s": 0,
+                            "f": 0,
+                            "invert": 0,
+                            "days": false,
+                            "from_string": false
+                        },
+                        "value": 90
+                    }
+                ]
+            }
+        ],
+        "id": "0000000000000000000000aa",
+        "updated_at": {
+            "date": "2025-02-21 13:17:46.614000",
+            "timezone_type": 1,
+            "timezone": "+00:00"
+        }
+    }
+]

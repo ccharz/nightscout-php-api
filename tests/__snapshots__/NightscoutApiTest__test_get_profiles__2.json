@@ -1,0 +1,54 @@
+{
+    "created_at": "2025-02-21T13:17:46.000Z",
+    "defaultProfile": "Default",
+    "mills": 0,
+    "srvModified": 1740143866614,
+    "startDate": "1970-01-01T00:00:00.000Z",
+    "units": "mg/dl",
+    "store": {
+        "Default": {
+            "name": "Default",
+            "carbs_hr": 25,
+            "dia": 4,
+            "delay": 20,
+            "timezone": "UTC",
+            "basal": [
+                {
+                    "time": "00:00",
+                    "value": 0.5,
+                    "timeAsSeconds": 0
+                }
+            ],
+            "carbratio": [
+                {
+                    "time": "00:00",
+                    "value": 10,
+                    "timeAsSeconds": 0
+                }
+            ],
+            "sens": [
+                {
+                    "time": "00:00",
+                    "value": 40,
+                    "timeAsSeconds": 0
+                }
+            ],
+            "target_high": [
+                {
+                    "time": "00:00",
+                    "value": 120,
+                    "timeAsSeconds": 0
+                }
+            ],
+            "target_low": [
+                {
+                    "time": "00:00",
+                    "value": 90,
+                    "timeAsSeconds": 0
+                }
+            ],
+            "startDate": "1970-01-01T00:00:00.000Z"
+        }
+    },
+    "_id": "0000000000000000000000aa"
+}
