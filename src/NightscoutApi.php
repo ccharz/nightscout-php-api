@@ -8,27 +8,24 @@ use Ccharz\NightscoutPhpApi\Data\DeviceStatusData;
 use Ccharz\NightscoutPhpApi\Data\EntryData;
 use Ccharz\NightscoutPhpApi\Data\ProfileData;
 use Ccharz\NightscoutPhpApi\Data\TreatmentData;
+use SensitiveParameter;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use UnexpectedValueException;
 
 class NightscoutApi
 {
-    private string $bearerToken;
+    public function __construct(protected readonly HttpClientInterface $client, protected readonly string $url, #[SensitiveParameter] protected readonly string $token, private readonly ?string $store_response_at = null) {}
 
-    public function __construct(protected readonly HttpClientInterface $client, protected readonly string $url, protected readonly string $token, private readonly ?string $store_response_at = null) {}
-
-    protected function getBearerToken(): string
+    /**
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
     {
-        if (! isset($this->bearerToken)) {
-            $response = $this->client->request(
-                'GET',
-                $this->url.'/api/v2/authorization/request/'.$this->token
-            );
-
-            $this->bearerToken = $response->toArray()['token'];
-        }
-
-        return $this->bearerToken;
+        return [
+            'url' => $this->url,
+            'token' => '***',
+            'store_response_at' => $this->store_response_at,
+        ];
     }
 
     /**
@@ -41,8 +38,11 @@ class NightscoutApi
             $method,
             $this->url.'/api'.$endpoint,
             [
-                'auth_bearer' => $this->getBearerToken(),
                 ...$options,
+                'headers' => [
+                    ...(is_array($options['headers'] ?? null) ? $options['headers'] : []),
+                    'api-secret' => $this->token,
+                ],
             ]
         );
 
@@ -54,13 +54,24 @@ class NightscoutApi
     }
 
     /**
+     * Verifies that the token is accepted by the server. Nightscout always
+     * answers /verifyauth with HTTP 200, so the result has to be checked.
+     *
      * @return array<mixed>
      */
     public function test(): array
     {
-        return $this->request(
-            '/v1/experiments/test'
+        $result = $this->request(
+            '/v1/verifyauth'
         );
+
+        $auth = $result['message'] ?? null;
+
+        if (! is_array($auth) || ($auth['message'] ?? null) !== 'OK') {
+            throw new UnexpectedValueException('Nightscout did not authorize the token');
+        }
+
+        return $auth;
     }
 
     /**

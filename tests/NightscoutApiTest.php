@@ -7,6 +7,8 @@ namespace Ccharz\NightscoutPhpApi\Tests;
 use Ccharz\NightscoutPhpApi\NightscoutApi;
 use PHPUnit\Framework\TestCase;
 use Spatie\Snapshots\MatchesSnapshots;
+use Symfony\Component\HttpClient\Exception\ClientException;
+use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -47,18 +49,63 @@ final class NightscoutApiTest extends TestCase
 
     public function test_auth(): void
     {
+        $response = $this->mockResponse('v1_verifyauth');
+
+        $api = $this->getApi([$response]);
+
+        $this->assertSame('OK', $api->test()['message']);
+        $this->assertSame('https://nightscout.test/api/v1/verifyauth', $response->getRequestUrl());
+        $this->assertSame(['api-secret: test-code'], $response->getRequestOptions()['normalized_headers']['api-secret']);
+    }
+
+    public function test_auth_unauthorized_throws(): void
+    {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
-            $this->mockResponse('v1_experiments_test'),
+            new MockResponse('{"status":200,"message":{"canRead":false,"canWrite":false,"isAdmin":false,"message":"UNAUTHORIZED","rolefound":"NOTFOUND","permissions":"ROLE"}}'),
         ]);
 
-        $this->assertSame(['status' => 'ok'], $api->test());
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Nightscout did not authorize the token');
+
+        $api->test();
+    }
+
+    public function test_http_error_does_not_leak_token(): void
+    {
+        $api = $this->getApi([
+            new MockResponse('', ['http_code' => 401]),
+        ]);
+
+        try {
+            $api->test();
+            $this->fail('Expected ClientException');
+        } catch (ClientException $e) {
+            $this->assertStringNotContainsString('test-code', (string) $e);
+        }
+    }
+
+    public function test_transport_error_does_not_leak_token(): void
+    {
+        $api = $this->getApi([
+            new MockResponse('', ['error' => 'Could not resolve host']),
+        ]);
+
+        try {
+            $api->test();
+            $this->fail('Expected TransportException');
+        } catch (TransportException $e) {
+            $this->assertStringNotContainsString('test-code', (string) $e);
+        }
+    }
+
+    public function test_debug_info_hides_token(): void
+    {
+        $this->assertStringNotContainsString('test-code', print_r($this->getApi(), true));
     }
 
     public function test_get_profiles(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $this->mockResponse('v1_profile'),
         ]);
 
@@ -71,7 +118,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_entries(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $this->mockResponse('v1_entries'),
         ]);
 
@@ -83,7 +129,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_spec_entries(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $this->mockResponse('v1_sgv_entries'),
         ]);
 
@@ -97,7 +142,6 @@ final class NightscoutApiTest extends TestCase
         $response = new MockResponse('{}');
 
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $this->mockResponse('v1_profile'),
             $response,
         ]);
@@ -116,7 +160,6 @@ final class NightscoutApiTest extends TestCase
         $response = new MockResponse('{}');
 
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $response,
         ]);
 
@@ -134,8 +177,7 @@ final class NightscoutApiTest extends TestCase
         try {
             $api = new NightscoutApi(
                 new MockHttpClient([
-                    $this->mockResponse('v2_authorization_request'),
-                    $this->mockResponse('v1_experiments_test'),
+                    $this->mockResponse('v1_verifyauth'),
                 ]),
                 'https://nightscout.test',
                 'test-code',
@@ -144,7 +186,7 @@ final class NightscoutApiTest extends TestCase
 
             $api->test();
 
-            $this->assertJsonStringEqualsJsonFile($this->getTestDataPath('response_v1_experiments_test.json'), (string) file_get_contents($file));
+            $this->assertJsonStringEqualsJsonFile($this->getTestDataPath('response_v1_verifyauth.json'), (string) file_get_contents($file));
         } finally {
             unlink($file);
         }
@@ -153,7 +195,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_entries_with_invalid_item_throws(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             new MockResponse('[1]'),
         ]);
 
@@ -166,7 +207,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_profiles_with_invalid_item_throws(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             new MockResponse('[1]'),
         ]);
 
@@ -181,7 +221,6 @@ final class NightscoutApiTest extends TestCase
         $response = $this->mockResponse('v1_treatments');
 
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $response,
         ]);
 
@@ -197,7 +236,6 @@ final class NightscoutApiTest extends TestCase
         $response = $this->mockResponse('v1_devicestatus');
 
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             $response,
         ]);
 
@@ -212,7 +250,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_treatments_with_invalid_item_throws(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             new MockResponse('[1]'),
         ]);
 
@@ -225,7 +262,6 @@ final class NightscoutApiTest extends TestCase
     public function test_get_device_status_with_invalid_item_throws(): void
     {
         $api = $this->getApi([
-            $this->mockResponse('v2_authorization_request'),
             new MockResponse('[1]'),
         ]);
 

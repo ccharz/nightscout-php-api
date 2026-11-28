@@ -15,6 +15,16 @@ composer require ccharz/nightscout-php-api
 
 ## Usage
 
+```php
+$api = new \Ccharz\NightscoutPhpApi\NightscoutApi(
+    \Symfony\Component\HttpClient\HttpClient::create(),
+    'https://your-nightscout.example',
+    'your-access-token'
+);
+```
+
+The access token is sent in the `api-secret` request header and never appears in a URL, so it does not end up in exception messages or server access logs. This needs a Nightscout version that accepts access tokens in the `api-secret` header.
+
 ## License
 
 Nightscout PHP API is licensed under [The MIT License (MIT)](LICENSE).
