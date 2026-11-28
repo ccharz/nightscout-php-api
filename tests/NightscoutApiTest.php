@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Ccharz\NightscoutPhpApi\Tests;
 
 use Ccharz\NightscoutPhpApi\NightscoutApi;
+use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spatie\Snapshots\MatchesSnapshots;
 use Symfony\Component\HttpClient\Exception\ClientException;
@@ -12,6 +14,7 @@ use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\ResponseInterface;
+use Throwable;
 use UnexpectedValueException;
 
 final class NightscoutApiTest extends TestCase
@@ -79,8 +82,8 @@ final class NightscoutApiTest extends TestCase
         try {
             $api->test();
             $this->fail('Expected ClientException');
-        } catch (ClientException $e) {
-            $this->assertStringNotContainsString('test-code', (string) $e);
+        } catch (ClientException $clientException) {
+            $this->assertStringNotContainsString('test-code', (string) $clientException);
         }
     }
 
@@ -93,8 +96,8 @@ final class NightscoutApiTest extends TestCase
         try {
             $api->test();
             $this->fail('Expected TransportException');
-        } catch (TransportException $e) {
-            $this->assertStringNotContainsString('test-code', (string) $e);
+        } catch (TransportException $transportException) {
+            $this->assertStringNotContainsString('test-code', (string) $transportException);
         }
     }
 
@@ -269,5 +272,47 @@ final class NightscoutApiTest extends TestCase
         $this->expectExceptionMessage('Expected device status to be an array');
 
         $api->getDeviceStatus();
+    }
+
+    /**
+     * @return array<string, array{Closure(NightscoutApi, callable(mixed, Throwable): void): array<object>, string}>
+     */
+    public static function invalidRowProvider(): array
+    {
+        return [
+            'entries' => [
+                fn (NightscoutApi $api, callable $on_invalid): array => $api->getEntries(on_invalid: $on_invalid),
+                '{"dateString":"2025-02-21T18:01:00.000Z","type":"sgv","sgv":179}',
+            ],
+            'treatments' => [
+                fn (NightscoutApi $api, callable $on_invalid): array => $api->getTreatments(on_invalid: $on_invalid),
+                '{"eventType":"Note","created_at":"2025-11-28T12:00:00.000Z"}',
+            ],
+            'device status' => [
+                fn (NightscoutApi $api, callable $on_invalid): array => $api->getDeviceStatus(on_invalid: $on_invalid),
+                '{"device":"test-phone","created_at":"2025-11-28T12:00:00.000Z"}',
+            ],
+        ];
+    }
+
+    /**
+     * @param  Closure(NightscoutApi, callable(mixed, Throwable): void): array<object>  $fetch
+     */
+    #[DataProvider('invalidRowProvider')]
+    public function test_invalid_rows_are_skipped_with_callback(Closure $fetch, string $valid_row): void
+    {
+        $api = $this->getApi([
+            new MockResponse('[1, {"created_at":"not a date","dateString":"not a date"}, '.$valid_row.']'),
+        ]);
+
+        $skipped = [];
+
+        $rows = $fetch($api, function (mixed $row) use (&$skipped): void {
+            $skipped[] = $row;
+        });
+
+        $this->assertCount(1, $rows);
+        $this->assertCount(2, $skipped);
+        $this->assertSame(1, $skipped[0]);
     }
 }

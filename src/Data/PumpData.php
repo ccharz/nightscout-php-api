@@ -17,6 +17,7 @@ class PumpData extends ApiData
         public ?string $status = null,
         public ?bool $bolusing = null,
         public ?bool $suspended = null,
+        public ?float $iob = null,
     ) {}
 
     /**
@@ -36,6 +37,9 @@ class PumpData extends ApiData
                 'bolusing' => $this->bolusing,
                 'suspended' => $this->suspended,
             ], fn (mixed $value): bool => $value !== null),
+            'iob' => array_filter([
+                'bolusiob' => $this->iob,
+            ], fn (mixed $value): bool => $value !== null),
         ], fn (mixed $value): bool => $value !== null && $value !== []);
     }
 
@@ -44,6 +48,7 @@ class PumpData extends ApiData
         $clock = self::getNullableString($api_array, 'clock');
         $battery = isset($api_array['battery']) ? self::getArray($api_array, 'battery') : [];
         $status = isset($api_array['status']) ? self::getArray($api_array, 'status') : [];
+        $iob = isset($api_array['iob']) ? self::getArray($api_array, 'iob') : [];
 
         return new self(
             clock: $clock !== null ? new DateTimeImmutable($clock) : null,
@@ -53,6 +58,7 @@ class PumpData extends ApiData
             status: self::getNullableString($status, 'status'),
             bolusing: self::getNullableBool($status, 'bolusing'),
             suspended: self::getNullableBool($status, 'suspended'),
+            iob: self::getNullableFloat($iob, 'bolusiob') ?? self::getNullableFloat($iob, 'iob'),
         );
     }
 }

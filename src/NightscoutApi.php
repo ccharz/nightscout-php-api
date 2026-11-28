@@ -8,8 +8,10 @@ use Ccharz\NightscoutPhpApi\Data\DeviceStatusData;
 use Ccharz\NightscoutPhpApi\Data\EntryData;
 use Ccharz\NightscoutPhpApi\Data\ProfileData;
 use Ccharz\NightscoutPhpApi\Data\TreatmentData;
+use DateMalformedStringException;
 use SensitiveParameter;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 use UnexpectedValueException;
 
 class NightscoutApi
@@ -54,6 +56,35 @@ class NightscoutApi
     }
 
     /**
+     * @template T of object
+     *
+     * @param  array<mixed>  $result
+     * @param  callable(array<mixed>): T  $factory
+     * @param  (callable(mixed, Throwable): void)|null  $on_invalid
+     * @return list<T>
+     */
+    protected function mapRows(array $result, callable $factory, string $label, ?callable $on_invalid): array
+    {
+        $rows = [];
+
+        foreach ($result as $api_data) {
+            try {
+                $rows[] = $factory(
+                    is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected '.$label.' to be an array')
+                );
+            } catch (UnexpectedValueException|DateMalformedStringException $e) {
+                if ($on_invalid === null) {
+                    throw $e;
+                }
+
+                $on_invalid($api_data, $e);
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * Verifies that the token is accepted by the server. Nightscout always
      * answers /verifyauth with HTTP 200, so the result has to be checked.
      *
@@ -88,12 +119,7 @@ class NightscoutApi
             ],
         );
 
-        return array_values(array_map(
-            fn (mixed $api_data): ProfileData => ProfileData::fromApiArray(
-                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected profile to be an array')
-            ),
-            $result
-        ));
+        return $this->mapRows($result, ProfileData::fromApiArray(...), 'profile', null);
     }
 
     public function storeProfile(ProfileData $data): void
@@ -117,9 +143,10 @@ class NightscoutApi
 
     /**
      * @param  array<string,mixed>  $query
+     * @param  (callable(mixed, Throwable): void)|null  $on_invalid  Called with rows that can not be mapped; those rows are skipped instead of throwing
      * @return EntryData[]
      */
-    public function getEntries(?string $spec = null, array $query = []): array
+    public function getEntries(?string $spec = null, array $query = [], ?callable $on_invalid = null): array
     {
         $result = $this->request(
             '/v1/entries'.($spec !== null ? '/'.$spec : '').'.json',
@@ -129,19 +156,15 @@ class NightscoutApi
             ],
         );
 
-        return array_values(array_map(
-            fn (mixed $api_data): EntryData => EntryData::fromApiArray(
-                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected entry to be an array')
-            ),
-            $result
-        ));
+        return $this->mapRows($result, EntryData::fromApiArray(...), 'entry', $on_invalid);
     }
 
     /**
      * @param  array<string,mixed>  $query
+     * @param  (callable(mixed, Throwable): void)|null  $on_invalid  Called with rows that can not be mapped; those rows are skipped instead of throwing
      * @return TreatmentData[]
      */
-    public function getTreatments(array $query = []): array
+    public function getTreatments(array $query = [], ?callable $on_invalid = null): array
     {
         $result = $this->request(
             '/v1/treatments',
@@ -151,19 +174,15 @@ class NightscoutApi
             ],
         );
 
-        return array_values(array_map(
-            fn (mixed $api_data): TreatmentData => TreatmentData::fromApiArray(
-                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected treatment to be an array')
-            ),
-            $result
-        ));
+        return $this->mapRows($result, TreatmentData::fromApiArray(...), 'treatment', $on_invalid);
     }
 
     /**
      * @param  array<string,mixed>  $query
+     * @param  (callable(mixed, Throwable): void)|null  $on_invalid  Called with rows that can not be mapped; those rows are skipped instead of throwing
      * @return DeviceStatusData[]
      */
-    public function getDeviceStatus(array $query = []): array
+    public function getDeviceStatus(array $query = [], ?callable $on_invalid = null): array
     {
         $result = $this->request(
             '/v1/devicestatus',
@@ -173,11 +192,6 @@ class NightscoutApi
             ],
         );
 
-        return array_values(array_map(
-            fn (mixed $api_data): DeviceStatusData => DeviceStatusData::fromApiArray(
-                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected device status to be an array')
-            ),
-            $result
-        ));
+        return $this->mapRows($result, DeviceStatusData::fromApiArray(...), 'device status', $on_invalid);
     }
 }

@@ -83,4 +83,37 @@ final class EntryDataTest extends TestCase
 
         EntryData::fromApiArray([...$this->minimalEntry(), 'sgv' => 'high']);
     }
+
+    public function test_sys_time_direction_and_device_are_optional(): void
+    {
+        $api_array = $this->minimalEntry();
+        unset($api_array['sysTime'], $api_array['direction'], $api_array['device']);
+
+        $entry = EntryData::fromApiArray($api_array);
+
+        $this->assertNull($entry->sysTime);
+        $this->assertNull($entry->direction);
+        $this->assertNull($entry->device);
+    }
+
+    public function test_date_falls_back_to_epoch_milliseconds(): void
+    {
+        $api_array = $this->minimalEntry();
+        unset($api_array['dateString']);
+
+        $entry = EntryData::fromApiArray([...$api_array, 'date' => 1740160860000]);
+
+        $this->assertSame('2025-02-21T18:01:00.000Z', $entry->toApiArray()['dateString']);
+    }
+
+    public function test_missing_date_throws(): void
+    {
+        $api_array = $this->minimalEntry();
+        unset($api_array['dateString']);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Expected "dateString" or "date" to be set');
+
+        EntryData::fromApiArray($api_array);
+    }
 }

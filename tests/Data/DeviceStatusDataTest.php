@@ -86,4 +86,22 @@ final class DeviceStatusDataTest extends TestCase
 
         PumpData::fromApiArray(['status' => ['bolusing' => 'yes']]);
     }
+
+    public function test_pump_iob_uses_bolusiob(): void
+    {
+        $pump = PumpData::fromApiArray(['iob' => ['bolusiob' => 1.25, 'iob' => 2.5]]);
+
+        $this->assertSame(1.25, $pump->iob);
+        $this->assertSame(['iob' => ['bolusiob' => 1.25]], $pump->toApiArray());
+    }
+
+    public function test_pump_iob_falls_back_to_iob(): void
+    {
+        $this->assertSame(2.5, PumpData::fromApiArray(['iob' => ['iob' => 2.5]])->iob);
+    }
+
+    public function test_pump_iob_defaults_to_null(): void
+    {
+        $this->assertNull(PumpData::fromApiArray([])->iob);
+    }
 }
