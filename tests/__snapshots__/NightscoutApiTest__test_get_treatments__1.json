@@ -1,0 +1,50 @@
+[
+    {
+        "created_at": {
+            "date": "2025-11-28 12:00:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "eventType": "<none>",
+        "insulin": 1.5,
+        "carbs": null,
+        "duration": null,
+        "targetTop": null,
+        "targetBottom": null,
+        "enteredBy": "CareLink Follow",
+        "notes": null,
+        "id": "000000000000000000000001"
+    },
+    {
+        "created_at": {
+            "date": "2025-11-28 12:00:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "eventType": "<none>",
+        "insulin": null,
+        "carbs": 30,
+        "duration": null,
+        "targetTop": null,
+        "targetBottom": null,
+        "enteredBy": "CareLink Follow",
+        "notes": null,
+        "id": "000000000000000000000002"
+    },
+    {
+        "created_at": {
+            "date": "2025-11-27 16:00:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "eventType": "Site Change",
+        "insulin": null,
+        "carbs": null,
+        "duration": null,
+        "targetTop": null,
+        "targetBottom": null,
+        "enteredBy": "nightguard",
+        "notes": null,
+        "id": "000000000000000000000003"
+    }
+]

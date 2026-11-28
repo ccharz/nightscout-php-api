@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Ccharz\NightscoutPhpApi;
 
+use Ccharz\NightscoutPhpApi\Data\DeviceStatusData;
 use Ccharz\NightscoutPhpApi\Data\EntryData;
 use Ccharz\NightscoutPhpApi\Data\ProfileData;
+use Ccharz\NightscoutPhpApi\Data\TreatmentData;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use UnexpectedValueException;
 
 class NightscoutApi
 {
@@ -28,6 +31,10 @@ class NightscoutApi
         return $this->bearerToken;
     }
 
+    /**
+     * @param  array<string,mixed>  $options
+     * @return array<mixed>
+     */
     protected function request(string $endpoint, string $method = 'GET', array $options = []): array
     {
         $response = $this->client->request(
@@ -46,6 +53,9 @@ class NightscoutApi
         return $response->toArray();
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function test(): array
     {
         return $this->request(
@@ -54,6 +64,7 @@ class NightscoutApi
     }
 
     /**
+     * @param  array<string,mixed>  $query
      * @return ProfileData[]
      */
     public function getProfiles(array $query = []): array
@@ -66,10 +77,12 @@ class NightscoutApi
             ],
         );
 
-        return array_map(
-            fn (array $api_data): ProfileData => ProfileData::fromApiArray($api_data),
+        return array_values(array_map(
+            fn (mixed $api_data): ProfileData => ProfileData::fromApiArray(
+                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected profile to be an array')
+            ),
             $result
-        );
+        ));
     }
 
     public function storeProfile(ProfileData $data): void
@@ -91,6 +104,10 @@ class NightscoutApi
         );
     }
 
+    /**
+     * @param  array<string,mixed>  $query
+     * @return EntryData[]
+     */
     public function getEntries(?string $spec = null, array $query = []): array
     {
         $result = $this->request(
@@ -101,9 +118,55 @@ class NightscoutApi
             ],
         );
 
-        return array_map(
-            fn (array $api_data): EntryData => EntryData::fromApiArray($api_data),
+        return array_values(array_map(
+            fn (mixed $api_data): EntryData => EntryData::fromApiArray(
+                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected entry to be an array')
+            ),
             $result
+        ));
+    }
+
+    /**
+     * @param  array<string,mixed>  $query
+     * @return TreatmentData[]
+     */
+    public function getTreatments(array $query = []): array
+    {
+        $result = $this->request(
+            '/v1/treatments',
+            'GET',
+            [
+                'query' => $query,
+            ],
         );
+
+        return array_values(array_map(
+            fn (mixed $api_data): TreatmentData => TreatmentData::fromApiArray(
+                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected treatment to be an array')
+            ),
+            $result
+        ));
+    }
+
+    /**
+     * @param  array<string,mixed>  $query
+     * @return DeviceStatusData[]
+     */
+    public function getDeviceStatus(array $query = []): array
+    {
+        $result = $this->request(
+            '/v1/devicestatus',
+            'GET',
+            [
+                'query' => $query,
+            ],
+        );
+
+        return array_values(array_map(
+            fn (mixed $api_data): DeviceStatusData => DeviceStatusData::fromApiArray(
+                is_array($api_data) ? $api_data : throw new UnexpectedValueException('Expected device status to be an array')
+            ),
+            $result
+        ));
     }
 }
