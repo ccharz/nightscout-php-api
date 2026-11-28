@@ -8,15 +8,14 @@ use DateInterval;
 
 class TimeValueData extends ApiData
 {
-    /**
-     * @param  \Ccharz\NightscoutPhpApi\Data\Profile[]  $profiles
-     * @return void
-     */
     public function __construct(
         public readonly DateInterval $time,
         public readonly float $value
     ) {}
 
+    /**
+     * @return array{time: string, value: float, timeAsSeconds: int}
+     */
     public function toApiArray(): array
     {
         return [
@@ -29,8 +28,8 @@ class TimeValueData extends ApiData
     public static function fromApiArray(array $api_array): self
     {
         return new TimeValueData(
-            new DateInterval('P0000-00-00T'.$api_array['time'].':00'),
-            floatval($api_array['value'])
+            new DateInterval('P0000-00-00T'.self::getString($api_array, 'time').':00'),
+            self::getFloat($api_array, 'value')
         );
     }
 }

@@ -1,0 +1,42 @@
+[
+    {
+        "_id": "000000000000000000000001",
+        "timestamp": 1764331200000,
+        "eventType": "<none>",
+        "enteredBy": "CareLink Follow",
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "insulin": 1.5,
+        "insulinInjections": "[]",
+        "created_at": "2025-11-28T12:00:00.000Z",
+        "sysTime": "2025-11-28T13:00:00.000+0100",
+        "utcOffset": 0,
+        "mills": 1764331200000,
+        "carbs": null
+    },
+    {
+        "_id": "000000000000000000000002",
+        "timestamp": 1764331200000,
+        "eventType": "<none>",
+        "enteredBy": "CareLink Follow",
+        "uuid": "00000000-0000-0000-0000-000000000002",
+        "carbs": 30,
+        "insulinInjections": "[]",
+        "created_at": "2025-11-28T12:00:00.000Z",
+        "sysTime": "2025-11-28T13:00:00.000+0100",
+        "utcOffset": 0,
+        "mills": 1764331200000,
+        "insulin": null
+    },
+    {
+        "enteredBy": "nightguard",
+        "created_at": "2025-11-27T16:00:00.000Z",
+        "app": "nightguard",
+        "eventType": "Site Change",
+        "mills": "1764259200000",
+        "date": "1764259200000",
+        "utcOffset": 0,
+        "_id": "000000000000000000000003",
+        "carbs": null,
+        "insulin": null
+    }
+]

@@ -12,7 +12,6 @@ class ProfileEntryData extends ApiData
      * @param  TimeValueData[]  $insulinSensibilityFactor
      * @param  TimeValueData[]  $targetBloodSugarHigh
      * @param  TimeValueData[]  $targetBloodSugarLow
-     * @return void
      */
     public function __construct(
         public string $name,
@@ -27,6 +26,9 @@ class ProfileEntryData extends ApiData
         public array $targetBloodSugarLow = [],
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toApiArray(): array
     {
         return [
@@ -61,33 +63,28 @@ class ProfileEntryData extends ApiData
     public static function fromApiArray(array $api_array): self
     {
         return new self(
-            name: $api_array['name'],
-            carb_absorption_per_hour: floatval($api_array['carbs_hr']),
-            hours_of_insulin_action: floatval($api_array['dia']),
-            delay: floatval($api_array['delay']),
-            timezone: $api_array['timezone'],
-            basalRate: array_map(
-                fn (array $basalRate): TimeValueData => TimeValueData::fromApiArray($basalRate),
-                $api_array['basal'],
-            ),
-            carbRatio: array_map(
-                fn (array $carbRatio): TimeValueData => TimeValueData::fromApiArray($carbRatio),
-                $api_array['carbratio'],
-            ),
-            insulinSensibilityFactor: array_map(
-                fn (array $insulinSensibilityFactor): TimeValueData => TimeValueData::fromApiArray(
-                    $insulinSensibilityFactor
-                ),
-                $api_array['sens'],
-            ),
-            targetBloodSugarHigh: array_map(
-                fn (array $targetBloodSugarHigh): TimeValueData => TimeValueData::fromApiArray($targetBloodSugarHigh),
-                $api_array['target_high'],
-            ),
-            targetBloodSugarLow: array_map(
-                fn (array $targetBloodSugarLow): TimeValueData => TimeValueData::fromApiArray($targetBloodSugarLow),
-                $api_array['target_low'],
-            ),
+            name: self::getString($api_array, 'name'),
+            carb_absorption_per_hour: self::getFloat($api_array, 'carbs_hr'),
+            hours_of_insulin_action: self::getFloat($api_array, 'dia'),
+            delay: self::getFloat($api_array, 'delay'),
+            timezone: self::getString($api_array, 'timezone'),
+            basalRate: self::getTimeValues($api_array, 'basal'),
+            carbRatio: self::getTimeValues($api_array, 'carbratio'),
+            insulinSensibilityFactor: self::getTimeValues($api_array, 'sens'),
+            targetBloodSugarHigh: self::getTimeValues($api_array, 'target_high'),
+            targetBloodSugarLow: self::getTimeValues($api_array, 'target_low'),
         );
+    }
+
+    /**
+     * @param  array<mixed>  $api_array
+     * @return TimeValueData[]
+     */
+    private static function getTimeValues(array $api_array, string $key): array
+    {
+        return array_values(array_map(
+            fn (mixed $timeValue): TimeValueData => TimeValueData::fromApiArray(self::ensureArray($timeValue, $key)),
+            self::getArray($api_array, $key),
+        ));
     }
 }

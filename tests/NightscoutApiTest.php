@@ -10,6 +10,7 @@ use Spatie\Snapshots\MatchesSnapshots;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\ResponseInterface;
+use UnexpectedValueException;
 
 final class NightscoutApiTest extends TestCase
 {
@@ -22,7 +23,9 @@ final class NightscoutApiTest extends TestCase
 
     private function getTestData(string $file): string
     {
-        return file_get_contents($this->getTestDataPath($file));
+        $result = file_get_contents($this->getTestDataPath($file));
+
+        return $result ?: '';
     }
 
     private function mockResponse(string $response_file): MockResponse
@@ -87,5 +90,148 @@ final class NightscoutApiTest extends TestCase
         $entries = $api->getEntries('sgv');
 
         $this->assertMatchesJsonSnapshot($entries);
+    }
+
+    public function test_store_profile(): void
+    {
+        $response = new MockResponse('{}');
+
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            $this->mockResponse('v1_profile'),
+            $response,
+        ]);
+
+        $profile = $api->getProfiles()[0];
+
+        $api->storeProfile($profile);
+
+        $this->assertSame('PUT', $response->getRequestMethod());
+        $this->assertSame('https://nightscout.test/api/v1/profile', $response->getRequestUrl());
+        $this->assertJsonStringEqualsJsonString((string) json_encode($profile->toApiArray()), $response->getRequestOptions()['body']);
+    }
+
+    public function test_delete_profile(): void
+    {
+        $response = new MockResponse('{}');
+
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            $response,
+        ]);
+
+        $api->deleteProfile('67b87ceed41132febd3a6217');
+
+        $this->assertSame('DELETE', $response->getRequestMethod());
+        $this->assertSame('https://nightscout.test/api/v1/profile/67b87ceed41132febd3a6217', $response->getRequestUrl());
+    }
+
+    public function test_store_response_at(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'nightscout');
+        $this->assertIsString($file);
+
+        try {
+            $api = new NightscoutApi(
+                new MockHttpClient([
+                    $this->mockResponse('v2_authorization_request'),
+                    $this->mockResponse('v1_experiments_test'),
+                ]),
+                'https://nightscout.test',
+                'test-code',
+                $file
+            );
+
+            $api->test();
+
+            $this->assertJsonStringEqualsJsonFile($this->getTestDataPath('response_v1_experiments_test.json'), (string) file_get_contents($file));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function test_get_entries_with_invalid_item_throws(): void
+    {
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            new MockResponse('[1]'),
+        ]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Expected entry to be an array');
+
+        $api->getEntries();
+    }
+
+    public function test_get_profiles_with_invalid_item_throws(): void
+    {
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            new MockResponse('[1]'),
+        ]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Expected profile to be an array');
+
+        $api->getProfiles();
+    }
+
+    public function test_get_treatments(): void
+    {
+        $response = $this->mockResponse('v1_treatments');
+
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            $response,
+        ]);
+
+        $treatments = $api->getTreatments(['count' => 3]);
+
+        $this->assertSame('https://nightscout.test/api/v1/treatments?count=3', $response->getRequestUrl());
+        $this->assertCount(3, $treatments);
+        $this->assertMatchesJsonSnapshot($treatments);
+    }
+
+    public function test_get_device_status(): void
+    {
+        $response = $this->mockResponse('v1_devicestatus');
+
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            $response,
+        ]);
+
+        $device_status = $api->getDeviceStatus();
+
+        $this->assertSame('https://nightscout.test/api/v1/devicestatus', $response->getRequestUrl());
+        $this->assertSame(79.0, $device_status[0]->uploaderBattery);
+        $this->assertNull($device_status[0]->pump);
+        $this->assertMatchesJsonSnapshot($device_status);
+    }
+
+    public function test_get_treatments_with_invalid_item_throws(): void
+    {
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            new MockResponse('[1]'),
+        ]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Expected treatment to be an array');
+
+        $api->getTreatments();
+    }
+
+    public function test_get_device_status_with_invalid_item_throws(): void
+    {
+        $api = $this->getApi([
+            $this->mockResponse('v2_authorization_request'),
+            new MockResponse('[1]'),
+        ]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('Expected device status to be an array');
+
+        $api->getDeviceStatus();
     }
 }

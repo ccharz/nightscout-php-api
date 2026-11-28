@@ -1,0 +1,24 @@
+[
+    {
+        "created_at": {
+            "date": "2025-11-28 12:05:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "device": "test-phone",
+        "uploaderBattery": 79,
+        "pump": null,
+        "id": "000000000000000000000011"
+    },
+    {
+        "created_at": {
+            "date": "2025-11-28 12:00:00.000000",
+            "timezone_type": 2,
+            "timezone": "Z"
+        },
+        "device": "test-phone",
+        "uploaderBattery": 80,
+        "pump": null,
+        "id": "000000000000000000000012"
+    }
+]
